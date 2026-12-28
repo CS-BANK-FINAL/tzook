@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor">
+  <title>التذوق الأدبي — بصمجة التيست</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lt_theme_v1");
+        if (saved === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("metaThemeColor");
+          if (meta) meta.setAttribute("content", "#09090B");
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="top-progress" aria-hidden="true">
+    <div class="top-progress__bar" id="topProgressBar"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="header">
+      <div class="header__titles">
+        <h1 class="header__title">التذوق الأدبي</h1>
+        <p class="header__subtitle">بصمجة التيست</p>
+      </div>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="تبديل المظهر" title="تبديل المظهر (T)">
+        <svg class="icon icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg class="icon icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="الأقسام الرئيسية">
+      <button type="button" class="tab is-active" id="tabBank" role="tab" aria-selected="true" data-tab="bank">
+        <span>بنك الأسئلة</span>
+      </button>
+      <button type="button" class="tab" id="tabMistakes" role="tab" aria-selected="false" data-tab="mistakes">
+        <span>أخطائي</span>
+        <span class="tab__badge" id="mistakesBadge" hidden>0</span>
+      </button>
+    </nav>
+
+    <!-- تبويب بنك الأسئلة -->
+    <main id="bankSection">
+      <section class="controls" aria-label="الفلاتر">
+        <div class="controls__row controls__row--source">
+          <div class="pill-group" role="group" aria-label="مصدر الأسئلة">
+            <button type="button" class="pill is-active" data-source="all">
+              <span>الكل</span>
+              <span class="pill__count" id="countAll">0</span>
+            </button>
+            <button type="button" class="pill pill--featured" data-source="thisYear">
+              <span>أسئلة السنة دي</span>
+              <span class="pill__count" id="countThisYear">0</span>
+            </button>
+            <button type="button" class="pill" data-source="pastYears">
+              <span>السنوات السابقة</span>
+              <span class="pill__count" id="countPastYears">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls__row controls__row--meta">
+          <div class="pill-group" role="group" aria-label="نوع السؤال">
+            <button type="button" class="pill pill--sm is-active" data-type="all">الكل</button>
+            <button type="button" class="pill pill--sm" data-type="mcq">اختر</button>
+            <button type="button" class="pill pill--sm" data-type="tf">صح وخطأ</button>
+          </div>
+
+          <div class="actions-group">
+            <button type="button" class="action-btn" id="shuffleBtn" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              <span>خلط</span>
+            </button>
+            <button type="button" class="action-btn" id="resetBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <polyline points="3 3 3 8 8 8"></polyline>
+              </svg>
+              <span>إعادة</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ويدجت خوارزمية الإجابات -->
+      <section class="algo-widget" id="algoWidget">
+        <button type="button" class="algo-widget__toggle" id="algoToggle" aria-expanded="false" aria-controls="algoBody">
+          <span class="algo-widget__title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>خوارزمية الإجابات</span>
+          </span>
+          <svg class="icon algo-widget__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="algo-widget__body" id="algoBody" hidden></div>
+      </section>
+
+      <!-- كارت السؤال -->
+      <section id="bankStage" aria-live="polite"></section>
+    </main>
+
+    <!-- تبويب أخطائي -->
+    <main id="mistakesSection" hidden>
+      <div class="mistakes-bar" id="mistakesBar">
+        <div class="mistakes-bar__info">
+          <span class="mistakes-bar__count" id="mistakesSummary">0</span>
+          <span class="mistakes-bar__label">للمراجعة</span>
+        </div>
+        <button type="button" class="action-btn action-btn--danger" id="clearMistakesBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6M14 11v6"></path>
+          </svg>
+          <span id="clearMistakesLabel">مسح السجل</span>
+        </button>
+      </div>
+      <section id="mistakesStage" aria-live="polite"></section>
+    </main>
+
+    <!-- شريط اختصارات الكيبورد للابتوب فقط -->
+    <footer class="kbd-bar" aria-label="اختصارات لوحة المفاتيح">
+      <span class="kbd-item"><kbd>1</kbd>–<kbd>4</kbd> اختيار</span>
+      <span class="kbd-sep" aria-hidden="true"></span>
+      <span class="kbd-item"><kbd>Space</kbd> التالي</span>
+      <span class="kbd-sep" aria-hidden="true"></span>
+      <span class="kbd-item"><kbd>→</kbd> السابق</span>
+      <span class="kbd-sep" aria-hidden="true"></span>
+      <span class="kbd-item"><kbd>T</kbd> المظهر</span>
+    </footer>
+  </div>
+
+  <script src="./js/questions.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
