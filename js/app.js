@@ -4,7 +4,7 @@
   var THEME_KEY = "lt_theme_v1";
   var MISTAKES_KEY = "lt_mistakes_v1";
   var MCQ_LETTERS = ["أ", "ب", "ج", "د"];
-  var AUTO_ADVANCE_MS = 650;
+  var AUTO_ADVANCE_MS = 10000;
 
   var questionById = {};
   for (var j = 0; j < QUESTIONS.length; j++) {
@@ -31,7 +31,9 @@
     mistakeAnswerState: null, // null | { selected, isCorrect, masteredNow }
     confirmClear: false,
 
-    autoTimer: null
+    autoTimer: null,
+    autoToken: 0,
+    autoTargetKey: null
   };
 
   // عناصر DOM
@@ -145,6 +147,29 @@
       clearTimeout(state.autoTimer);
       state.autoTimer = null;
     }
+    state.autoToken += 1;
+    state.autoTargetKey = null;
+    var existingBars = document.querySelectorAll(".card-countdown");
+    for (var b = 0; b < existingBars.length; b++) {
+      existingBars[b].remove();
+    }
+  }
+
+  function startAutoAdvance(targetKey, onComplete) {
+    cancelAutoAdvance();
+    var token = state.autoToken;
+    state.autoTargetKey = targetKey;
+    state.autoTimer = setTimeout(function () {
+      if (state.autoToken !== token) return;
+      state.autoTimer = null;
+      state.autoTargetKey = null;
+      onComplete();
+    }, AUTO_ADVANCE_MS);
+  }
+
+  function renderCountdownHtml(targetKey) {
+    if (state.autoTargetKey !== targetKey) return "";
+    return '<div class="card-countdown" aria-hidden="true"><div class="card-countdown__bar"></div></div>';
   }
 
   function escapeHtml(str) {
@@ -518,6 +543,7 @@
             '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
           '</button>' +
         '</div>' +
+        renderCountdownHtml("bank:" + q.id) +
       '</article>';
 
     els.bankStage.innerHTML = html;
@@ -535,19 +561,15 @@
 
     if (!isCorrect) {
       recordMistakeSilently(q.id);
-    }
-
-    renderBankStage();
-
-    if (isCorrect) {
-      cancelAutoAdvance();
-      state.autoTimer = setTimeout(function () {
-        state.autoTimer = null;
+    } else {
+      startAutoAdvance("bank:" + q.id, function () {
         if (state.activeTab === "bank" && !state.finished) {
           goBankNext();
         }
-      }, AUTO_ADVANCE_MS);
+      });
     }
+
+    renderBankStage();
   }
 
   function goBankNext() {
@@ -676,6 +698,7 @@
             '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
           '</button>' +
         '</div>' +
+        renderCountdownHtml("mistakes:" + q.id) +
       '</article>';
 
     els.mistakesStage.innerHTML = html;
@@ -718,17 +741,15 @@
       wrongCount: prevWrongCount
     };
 
-    renderMistakesStage();
-
     if (isCorrect) {
-      cancelAutoAdvance();
-      state.autoTimer = setTimeout(function () {
-        state.autoTimer = null;
+      startAutoAdvance("mistakes:" + q.id, function () {
         if (state.activeTab === "mistakes") {
           goMistakeNext();
         }
-      }, AUTO_ADVANCE_MS);
+      });
     }
+
+    renderMistakesStage();
   }
 
   function goMistakeNext() {
@@ -923,9 +944,13 @@
       return;
     }
 
-    // Space أو Enter: التالي / تخطي
-    if (e.code === "Space" || e.key === " " || e.code === "Enter" || e.key === "Enter") {
-      if (e.code === "Space" || e.key === " ") {
+    // Space أو Enter أو ArrowLeft: التالي / تخطي
+    if (
+      e.code === "Space" || e.key === " " ||
+      e.code === "Enter" || e.key === "Enter" ||
+      e.code === "ArrowLeft" || e.key === "ArrowLeft"
+    ) {
+      if (e.code === "Space" || e.key === " " || e.code === "ArrowLeft" || e.key === "ArrowLeft") {
         e.preventDefault();
       } else if (
         tag === "BUTTON" &&
